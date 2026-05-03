@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Step 1: Start System</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Arial', sans-serif; background: linear-gradient(135deg, #3498db, #9b59b6); min-height: 100vh; display: flex; flex-direction: column; color: white; }
+        :root {
+            --trust-blue: #3498db;
+            --action-orange: #e67e22;
+            --success-green: #27ae60;
+            --premium-purple: #9b59b6;
+            --urgency-red: #e74c3c;
+            --warm-gold: #f1c40f;
+        }
+        .attention-badge { background: linear-gradient(135deg, var(--urgency-red), #c0392b); color: white; padding: 5px 15px; border-radius: 20px; font-size: 12px; font-weight: bold; display: inline-block; margin: 5px; animation: pulse 2s infinite; }
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
+        .premium-frame { position: relative; background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(15px); border-radius: 20px; padding: 30px; border: 2px solid transparent; background-clip: padding-box; box-shadow: 0 10px 30px rgba(0,0,0,0.2); margin: 20px 0; }
+        .premium-frame::before { content: ''; position: absolute; top: -2px; left: -2px; right: -2px; bottom: -2px; background: linear-gradient(45deg, var(--premium-purple), var(--warm-gold), var(--trust-blue)); border-radius: 22px; z-index: -1; }
+        .urgency-indicator { background: linear-gradient(135deg, rgba(231, 76, 60, 0.2), rgba(192, 57, 43, 0.1)); border: 2px solid var(--urgency-red); border-radius: 10px; padding: 15px; margin: 15px 0; }
+        .success-dialog { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0.9); background: rgba(39, 174, 96, 0.95); backdrop-filter: blur(10px); border-radius: 15px; padding: 30px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.3); border: 2px solid rgba(255,255,255,0.2); z-index: 10000; opacity: 0; visibility: hidden; transition: all 0.3s ease; max-width: 300px; width: 90%; }
+        .success-dialog.show { opacity: 1; visibility: visible; transform: translate(-50%, -50%) scale(1); }
+        .success-icon { font-size: 50px; margin-bottom: 15px; }
+        .success-title { font-size: 20px; font-weight: bold; margin-bottom: 10px; }
+        .success-message { font-size: 14px; opacity: 0.9; margin-bottom: 20px; }
+        .success-btn { background: white; color: #27ae60; border: none; padding: 12px 25px; border-radius: 25px; font-size: 14px; font-weight: bold; cursor: pointer; width: 100%; }
+        .overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); backdrop-filter: blur(5px); z-index: 9999; opacity: 0; visibility: hidden; transition: all 0.3s ease; }
+        .overlay.show { opacity: 1; visibility: visible; }
+        .main-content { flex: 1; display: flex; align-items: center; justify-content: center; padding: 40px 15px; }
+        .container { background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(10px); border-radius: 16px; padding: 30px 20px; max-width: 500px; width: 100%; text-align: center; box-shadow: 0 8px 25px rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.15); }
+        .header { margin-bottom: 25px; }
+        .icon { font-size: 45px; margin-bottom: 12px; }
+        .title { font-size: 22px; margin-bottom: 8px; font-weight: bold; }
+        .subtitle { font-size: 13px; opacity: 0.9; margin-bottom: 15px; }
+        .progress-container { margin: 20px 0; }
+        .progress-bar { height: 6px; background: rgba(255,255,255,0.2); border-radius: 3px; overflow: hidden; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, #3498db, #9b59b6); border-radius: 3px; transition: width 0.5s ease; width: 25.0%; }
+        .steps { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 11px; }
+        .step { opacity: 0.6; }
+        .step.active { opacity: 1; font-weight: bold; }
+        .content { margin: 20px 0; line-height: 1.5; }
+        .content h2 { font-size: 18px; margin-bottom: 10px; }
+        .code-box { background: rgba(0,0,0,0.3); padding: 18px; border-radius: 10px; margin: 18px 0; border: 2px solid rgba(255,255,255,0.2); }
+        .code-text { font-family: 'Courier New', monospace; font-size: 18px; font-weight: bold; margin-bottom: 12px; letter-spacing: 1.5px; }
+        .copy-btn { background: #27ae60; color: white; border: none; padding: 14px 20px; border-radius: 6px; cursor: pointer; font-weight: bold; width: 100%; transition: all 0.3s; }
+        .copy-btn:hover { background: #219a52; }
+        .time-info { background: rgba(52, 152, 219, 0.3); padding: 14px; border-radius: 8px; margin: 14px 0; border: 1px solid #3498db; }
+        .time-item { display: flex; justify-content: space-between; margin: 7px 0; font-size: 13px; }
+        .time-item span { color: #bdc3c7; }
+        .time-item strong { color: #3498db; }
+        .features { text-align: left; background: rgba(255,255,255,0.1); padding: 14px; border-radius: 8px; margin: 18px 0; }
+        .feature { margin: 6px 0; font-size: 13px; padding-left: 8px; border-left: 2px solid #3498db; }
+        .ad-notice { background: rgba(241, 196, 15, 0.2); padding: 8px; border-radius: 6px; margin: 12px 0; font-size: 11px; text-align: center; }
+        .ads-container { margin-top: 20px; border-top: 1px solid rgba(255,255,255,0.2); padding-top: 15px; }
+        .watch-ad-btn { background: linear-gradient(135deg,#9b59b6,#3498db); color: white; border: none; padding: 12px 25px; border-radius: 50px; cursor: pointer; font-weight: bold; width: 100%; font-size: 14px; transition: all 0.3s; }
+        .watch-ad-btn:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0,0,0,0.3); }
+        @media (max-width: 768px) { .main-content { padding: 40px 12px; } .container { padding: 25px 18px; max-width: 95%; } }
+    </style>
+    
+        <script>
+            var smartlinkOpened = false;
+            
+            function openSmartlinkOnce() {
+                if (!smartlinkOpened) {
+                    smartlinkOpened = true;
+                    window.open('https://www.profitablecpmratenetwork.com/ydn8nkykku?key=848f1fcef1e8c569065574bff8e0a743', '_blank');
+                    return true;
+                }
+                return false;
+            }
+        </script>
+    
+</head>
+<body>
+    <!-- SOCIAL BAR - Shows on ALL pages -->
+    
+        <div style="text-align: center; margin: 5px 0;">
+            <script type="text/javascript" src="https://pl29104891.profitablecpmratenetwork.com/90/88/c5/9088c54089d799f1b0f2e4c3b09aac12.js"></script>
+        </div>
+    
+    
+    <div class="overlay" id="overlay"></div>
+    <div class="success-dialog" id="successDialog">
+        <div class="success-icon">✅</div>
+        <div class="success-title">Success!</div>
+        <div class="success-message">Code copied to clipboard successfully</div>
+        <button class="success-btn" onclick="closeSuccessDialog()">OK</button>
+    </div>
+    <div class="main-content">
+        <div class="container">
+            <div class="header">
+                <div class="icon">🚀</div>
+                <h1 class="title"><span class="attention-badge">NEW</span> Step 1: Start System</h1>
+                <p class="subtitle">Secure & Exclusive System</p>
+            </div>
+            <div class="progress-container">
+                <div class="steps">
+                    <span class="step active">1</span>
+                    <span class="step ">2</span>
+                    <span class="step ">3</span>
+                    <span class="step ">4</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill"></div>
+                </div>
+            </div>
+            <div class="content">
+                
+        <h2>Welcome! Start Your Journey Now</h2>
+        <p>Click "Watch Ad to Continue" to start your journey</p>
+        <p style="margin-top: 15px; font-size: 14px; opacity: 0.8;">Advanced global system - Exclusive code valid 39 minutes</p>
+    
+            </div>
+            
+            
+            <!-- POPUNDER button - Shows on ALL pages -->
+            <div class="ads-container">
+                
+        <div style="margin: 10px 0;">
+            <button class="watch-ad-btn" data-next-page="/power/loading" 
+                    style="background: linear-gradient(135deg,#9b59b6,#3498db); color: white; border: none; padding: 12px 25px; border-radius: 50px; cursor: pointer; font-weight: bold; width: 100%; font-size: 14px;">
+                📺 Watch Ad to Continue
+            <script>
+            document.querySelector('.watch-ad-btn').onclick = function() {
+                var nextPage = this.getAttribute('data-next-page');
+                window.open('https://www.profitablecpmratenetwork.com/ydn8nkykku?key=848f1fcef1e8c569065574bff8e0a743', '_blank');
+                setTimeout(function() {
+                    window.location.href = nextPage;
+                }, 1500);
+            };
+        </script></button>
+        </div>
+    
+            </div>
+            
+            <div class="features">
+                <div class="feature">✅ Advanced Global System</div>
+                <div class="feature">⚡ Code valid 39 minutes</div>
+                <div class="feature">🔒 Secure & encrypted</div>
+            </div>
+            <div class="ad-notice">
+                📢 Support us by clicking on offers
+            </div>
+            
+        </div>
+    </div>
+    <script>
+        function handleCopyCodeWithAd(text, buttonElement) {
+            // Open Smartlink ad ONLY ONCE (first time only)
+            openSmartlinkOnce();
+            
+            // Copy the code
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(text).then(() => {
+                    showCopySuccess(buttonElement);
+                }).catch(err => {
+                    fallbackCopyText(text, buttonElement);
+                });
+            } else {
+                fallbackCopyText(text, buttonElement);
+            }
+        }
+        
+        function fallbackCopyText(text, buttonElement) {
+            const textArea = document.createElement('textarea');
+            textArea.value = text;
+            textArea.style.position = 'fixed';
+            textArea.style.left = '-999999px';
+            textArea.style.top = '-999999px';
+            document.body.appendChild(textArea);
+            textArea.focus();
+            textArea.select();
+            try {
+                const successful = document.execCommand('copy');
+                if (successful) {
+                    showCopySuccess(buttonElement);
+                } else {
+                    alert('Failed to copy code. Please copy manually: ' + text);
+                }
+            } catch (err) {
+                alert('Failed to copy code. Please copy manually: ' + text);
+            }
+            document.body.removeChild(textArea);
+        }
+        
+        function showCopySuccess(buttonElement) {
+            showSuccessDialog();
+            const originalText = buttonElement.innerHTML;
+            const originalBackground = buttonElement.style.background;
+            buttonElement.innerHTML = '✅ Copied!';
+            buttonElement.style.background = '#2ecc71';
+            buttonElement.disabled = true;
+            setTimeout(() => {
+                buttonElement.innerHTML = originalText;
+                buttonElement.style.background = originalBackground;
+                buttonElement.disabled = false;
+            }, 2000);
+        }
+        
+        function showSuccessDialog() {
+            const dialog = document.getElementById('successDialog');
+            const overlay = document.getElementById('overlay');
+            dialog.classList.add('show');
+            overlay.classList.add('show');
+            setTimeout(() => {
+                closeSuccessDialog();
+            }, 3000);
+        }
+        
+        function closeSuccessDialog() {
+            const dialog = document.getElementById('successDialog');
+            const overlay = document.getElementById('overlay');
+            dialog.classList.remove('show');
+            overlay.classList.remove('show');
+        }
+        
+        document.getElementById('overlay').addEventListener('click', closeSuccessDialog);
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                closeSuccessDialog();
+            }
+        });
+    </script>
+</body>
+</html>
